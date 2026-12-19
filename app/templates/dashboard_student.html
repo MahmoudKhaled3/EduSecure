@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — EduSecure{% endblock %}
+{% block content %}
+<h1>My courses</h1>
+
+<h2>Enrolled</h2>
+{% if enrolled %}
+<table>
+  <tr><th>Course</th><th>Status</th></tr>
+  {% for c in enrolled %}
+  <tr>
+    <td><a href="{{ url_for('courses.course_page', course_id=c['id']) }}">{{ c['title'] }}</a></td>
+    <td>enrolled</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>Not enrolled in any course yet.</p>
+{% endif %}
+
+<h2>Catalog</h2>
+<table>
+  <tr><th>Course</th><th>Price</th><th></th></tr>
+  {% for c in catalog %}
+  <tr>
+    <td><a href="{{ url_for('courses.course_page', course_id=c['id']) }}">{{ c['title'] }}</a></td>
+    <td>{% if c['price_piasters'] > 0 %}{{ c['price_piasters']|egp }} EGP{% else %}Free{% endif %}</td>
+    <td>
+      {% if c['id'] in enrolled_ids %}
+        enrolled
+      {% elif c['price_piasters'] > 0 %}
+        <a href="{{ url_for('courses.course_page', course_id=c['id']) }}">view (paid)</a>
+      {% else %}
+        <form class="inline" method="post" action="{{ url_for('courses.enroll', course_id=c['id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Enroll</button>
+        </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>My orders</h2>
+{% if orders %}
+<table>
+  <tr><th>Order</th><th>Course</th><th>Amount</th><th>Status</th><th></th></tr>
+  {% for o in orders %}
+  <tr>
+    <td><code>{{ o['gateway_order_ref'] }}</code></td>
+    <td>{{ o['course_title'] }}</td>
+    <td>{{ o['amount_piasters']|egp }} EGP</td>
+    <td>{{ o['status'] }}</td>
+    <td><a href="{{ url_for('courses.order_page', order_id=o['id']) }}">view</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No orders yet.</p>
+{% endif %}
+{% endblock %}

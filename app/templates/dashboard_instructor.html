@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Instructor dashboard — EduSecure{% endblock %}
+{% block content %}
+<h1>Instructor dashboard</h1>
+
+<h2>My courses</h2>
+{% if courses %}
+<ul>
+  {% for c in courses %}
+  <li>
+    <a href="{{ url_for('courses.course_page', course_id=c['id']) }}">{{ c['title'] }}</a>
+    — {% if c['price_piasters'] > 0 %}{{ c['price_piasters']|egp }} EGP{% else %}Free{% endif %}
+    (<a href="{{ url_for('courses.roster', course_id=c['id']) }}">roster</a>)
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No courses yet — create one below.</p>
+{% endif %}
+
+<h2>New course</h2>
+<form method="post" action="{{ url_for('courses.create_course') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Title <input name="title" required></label>
+  <label>Description <input name="description"></label>
+  <label>Price (EGP, e.g. 0 or 250.00) <input name="price_egp" value="0"></label>
+  <button type="submit">Create course</button>
+</form>
+<p class="note">Upload materials and set grades from each course's page — files and grades are encrypted at rest.</p>
+{% endblock %}

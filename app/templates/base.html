@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EduSecure{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ url_for('core.index') }}">EduSecure</a>
+    <nav>
+      <a href="{{ url_for('core.security') }}">Security</a>
+      <a href="{{ url_for('certificates.verify_form') }}">Verify certificate</a>
+      {% if g.user %}
+        <a href="{{ url_for('core.dashboard') }}">Dashboard</a>
+        <form class="inline" method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="linklike">Sign out ({{ g.user['username'] }})</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+        <a href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>EduSecure · ICT-N-416 · Encryption Algorithms final project</footer>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Roster — {{ course['title'] }} — EduSecure{% endblock %}
+{% block content %}
+<h1>Roster: {{ course['title'] }}</h1>
+{% if rows %}
+<table>
+  <tr><th>Student</th><th>Enrolled</th><th>Grade (decrypted)</th><th>Set grade</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r['username'] }}</td>
+    <td>{{ r['created_at']|int }}</td>
+    <td>{{ r['grade'] if r['grade'] is not none else '—' }}</td>
+    <td>
+      <form class="inline" method="post" action="{{ url_for('courses.set_grade', course_id=course['id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="username" value="{{ r['username'] }}">
+        <label class="visually-hidden">Grade for {{ r['username'] }} <input name="grade" size="3" placeholder="0-100"></label>
+        <button type="submit">Set</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+<p class="note">Grades are encrypted with AES-256-GCM (AAD: grade|student=…|course=…) and decrypted here for the course owner only.</p>
+{% else %}
+<p>No students enrolled yet.</p>
+{% endif %}
+{% endblock %}

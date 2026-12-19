@@ -1,0 +1,32 @@
+/* EduSecure — minimal styling (Phase 2). CSP-safe: external file, no inline styles. */
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.55;
+  background: #f4f5f2;
+  color: #1c2333;
+}
+header, footer {
+  background: #141b2e;
+  color: #eef0f6;
+  padding: 0.7rem 1.25rem;
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+}
+footer { margin-top: 3rem; font-size: 0.85rem; opacity: 0.85; }
+.brand { font-weight: 700; letter-spacing: 0.02em; }
+main { max-width: 880px; margin: 2rem auto; padding: 0 1.25rem; }
+code { background: #e7e9e3; padding: 0.1rem 0.3rem; border-radius: 4px; }
+form.inline { display: inline-flex; gap: 0.4rem; align-items: center; margin: 0; }
+.linklike { background: none; border: none; color: #eef0f6; cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
+.error { color: #b3261e; font-weight: 600; }
+.ok { color: #1b7f4d; font-weight: 700; font-size: 1.1rem; }
+.note { font-size: 0.85rem; opacity: 0.8; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+table { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1rem; background: #fff; }
+th, td { border: 1px solid #d7dad2; padding: 0.45rem 0.6rem; text-align: left; font-size: 0.95rem; }
+th { background: #141b2e; color: #eef0f6; }
+form label { display: block; margin: 0.5rem 0; }

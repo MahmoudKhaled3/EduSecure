@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Verify certificate — EduSecure{% endblock %}
+{% block content %}
+<h1>Certificate verification</h1>
+{% if valid %}
+<p class="ok">VALID — this certificate passed every check.</p>
+<table>
+  <tr><th>Student</th><td>{{ payload['student_name'] }}</td></tr>
+  <tr><th>Course</th><td>{{ payload['course_title'] }}</td></tr>
+  <tr><th>Grade</th><td>{{ payload['grade'] }}</td></tr>
+  <tr><th>Issued</th><td>{{ payload['issued_at'] }}</td></tr>
+  <tr><th>Serial</th><td><code>{{ payload['serial'] }}</code></td></tr>
+  <tr><th>Certificate id</th><td><code title="SHA-256 over canonical JSON">{{ certificate_id }}</code></td></tr>
+  <tr><th>Signing cert (SHA-256)</th><td><code>{{ signing_fingerprint }}</code></td></tr>
+</table>
+<p class="note">Checks performed: certificate id recomputed (SHA-256 over canonical JSON) ·
+chain signing leaf → Issuer CA → pinned Root CA (validity dates, pathlen, KeyUsage) ·
+ECDSA-P256/SHA-256 signature over the canonical payload.</p>
+{% else %}
+<p class="error">INVALID — certificate verification failed.</p>
+<p class="note">The document was modified, was not issued under the pinned Root CA, or the signature does not match.</p>
+{% endif %}
+{% endblock %}

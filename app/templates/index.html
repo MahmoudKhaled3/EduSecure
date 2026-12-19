@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}EduSecure — transport online{% endblock %}
+{% block content %}
+<h1>Transport layer online</h1>
+<p>
+  EduSecure is served over HTTPS with our own certificate chain
+  (Root CA → Issuer CA → TLS leaf) and TLS 1.2 as the minimum version.
+</p>
+<ul>
+  <li>TLS 1.3 is preferred when the client supports it (<code>TLS_AES_256_GCM_SHA384</code>).</li>
+  <li>TLS 1.2 fallback is restricted to AEAD suites, e.g. <code>ECDHE-ECDSA-AES256-GCM-SHA384</code>.</li>
+  <li>Every response carries HSTS and a strict Content-Security-Policy.</li>
+</ul>
+<p>
+  The platform runs end to end: password login with lockout, encrypted course
+  materials and grades, paid courses through a simulated payment gateway with
+  HMAC-verified webhooks, ECDSA-signed receipts, and publicly verifiable
+  completion certificates. See the <a href="{{ url_for('core.security') }}">Security</a>
+  page for how each layer protects you.
+</p>
+{% endblock %}

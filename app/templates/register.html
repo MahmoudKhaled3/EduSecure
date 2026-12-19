@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Register — EduSecure{% endblock %}
+{% block content %}
+<h1>Register</h1>
+{% for e in errors %}<p class="error">{{ e }}</p>{% endfor %}
+<form method="post" action="{{ url_for('auth.register') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Username <input name="username" value="{{ form['username'] }}" required></label>
+  <label>Password <input name="password" type="password" required></label>
+  <label>Role
+    <select name="role">
+      <option value="student" {% if form['role'] == 'student' %}selected{% endif %}>Student</option>
+      <option value="instructor" {% if form['role'] == 'instructor' %}selected{% endif %}>Instructor</option>
+    </select>
+  </label>
+  <button type="submit">Create account</button>
+</form>
+<p class="note">Passwords are stored as PBKDF2-HMAC-SHA256 (600,000 iterations, random 16-byte salt).</p>
+{% endblock %}

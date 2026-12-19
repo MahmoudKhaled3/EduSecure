@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Verify certificate — EduSecure{% endblock %}
+{% block content %}
+<h1>Verify a certificate</h1>
+<p>Enter a certificate id to check it against the pinned Root CA.</p>
+<form method="get" action="{{ url_for('certificates.verify_form') }}">
+  <label>Certificate id <input name="certificate_id" size="72" required></label>
+  <button type="submit">Verify</button>
+</form>
+<p class="note">Verification recomputes the SHA-256 id, checks the chain
+signing&nbsp;leaf → Issuer&nbsp;CA → pinned&nbsp;Root&nbsp;CA (dates, pathlen, KeyUsage)
+and the ECDSA signature. The page is public; nothing about you is logged.</p>
+{% endblock %}

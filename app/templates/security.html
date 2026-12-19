@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Security — EduSecure{% endblock %}
+{% block content %}
+<h1>How EduSecure protects you</h1>
+<table>
+  <tr><th>Layer</th><th>Algorithm / mechanism</th><th>Security service</th></tr>
+  <tr><td>HTTPS transport</td><td>TLS 1.2+ (ECDHE-ECDSA-AES256-GCM; TLS 1.3 preferred), X.509 chain from our own CA, HSTS + strict CSP</td><td>Confidentiality, server authentication, integrity</td></tr>
+  <tr><td>Files &amp; grades at rest</td><td>AES-256-GCM, fresh key + 96-bit nonce per record, AAD bound to the record; keys wrapped with RSA-3072-OAEP</td><td>Confidentiality even if the database leaks</td></tr>
+  <tr><td>Uploaded files</td><td>SHA-256 digest recomputed and checked on every download — before any byte is released</td><td>Integrity</td></tr>
+  <tr><td>Sessions &amp; forms</td><td>HMAC-SHA-256 signed cookies (HttpOnly, Secure, SameSite=Lax), session rotation, per-session CSRF tokens</td><td>Integrity, authenticity</td></tr>
+  <tr><td>Payments</td><td>Hosted checkout (no card data stored), HMAC-SHA-256 signed webhooks with timestamp + idempotency, ECDSA-signed receipts</td><td>Authenticity, integrity, non-repudiation</td></tr>
+  <tr><td>Passwords</td><td>PBKDF2-HMAC-SHA256, 600,000 iterations, random 16-byte salt, account + IP lockout</td><td>Authentication</td></tr>
+  <tr><td>Certificates of completion</td><td>SHA-256 id over canonical JSON + ECDSA-P256 signature by the signing leaf; verify page checks the chain to the pinned Root CA</td><td>Integrity, authenticity, non-repudiation</td></tr>
+</table>
+
+<h2>Trust anchors</h2>
+<p>SHA-256 fingerprints of this deployment's certificates — compare them with your
+browser's certificate viewer:</p>
+<table>
+  <tr><th>Certificate</th><th>SHA-256 fingerprint</th></tr>
+  {% for label, fingerprint in certs %}
+  <tr><td>{{ label }}</td><td><code>{{ fingerprint }}</code></td></tr>
+  {% endfor %}
+</table>
+<p class="note">Offline certificate verification (<code>scripts/verify_certificate.py</code>)
+pins <code>keys/ca_root_cert.pem</code> — the same Root CA as the first row above.</p>
+{% endblock %}

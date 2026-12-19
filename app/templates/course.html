@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ course['title'] }} — EduSecure{% endblock %}
+{% block content %}
+<h1>{{ course['title'] }}</h1>
+<p>{{ course['description'] }}</p>
+<p>Price: {% if course['price_piasters'] > 0 %}{{ course['price_piasters']|egp }} EGP{% else %}Free{% endif %}</p>
+
+{% if is_owner %}
+  <h2>Management</h2>
+  <form class="inline" method="post" action="{{ url_for('courses.set_price', course_id=course['id']) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Price (EGP) <input name="price_egp" value="{{ course['price_piasters']|egp }}"></label>
+    <button type="submit">Set price</button>
+  </form>
+  <p><a href="{{ url_for('courses.roster', course_id=course['id']) }}">Roster &amp; grades</a></p>
+
+  <h2>Upload material (encrypted at rest)</h2>
+  <form method="post" action="{{ url_for('courses.upload_material', course_id=course['id']) }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Title <input name="title" required></label>
+    <label>File <input type="file" name="file" required></label>
+    <button type="submit">Upload</button>
+  </form>
+  <p class="note">Files are encrypted with AES-256-GCM (fresh key + nonce per file, AAD-bound to this record), the key is wrapped with RSA-3072-OAEP, and the SHA-256 digest is stored for verification on download. Max 10 MB.</p>
+{% endif %}
+
+{% if materials is not none %}
+  <h2>Materials</h2>
+  {% if materials %}
+  <table>
+    <tr><th>Title</th><th>File</th><th>SHA-256</th><th></th></tr>
+    {% for f in materials %}
+    <tr>
+      <td>{{ f['title'] }}</td>
+      <td>{{ f['original_name'] }} ({{ f['size_bytes'] }} B)</td>
+      <td><code title="{{ f['sha256'] }}">{{ f['sha256'][:16] }}…</code></td>
+      <td><a href="{{ url_for('courses.download_material', file_id=f['id']) }}">Download</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No materials yet.</p>
+  {% endif %}
+{% endif %}
+
+{% if g.user['role'] == 'student' %}
+  <h2>Enrollment</h2>
+  {% if enrolled %}
+    <p>You are enrolled in this course.</p>
+    {% if my_grade is not none %}
+    <h2>My result</h2>
+    <p>Grade: {{ my_grade }}</p>
+    <p class="note">Your grade is encrypted at rest; it is decrypted only for you.</p>
+    {% if certificate_id %}
+    <p>Certificate: <a href="{{ url_for('certificates.download', course_id=course['id']) }}">download</a> ·
+       <a href="{{ url_for('certificates.verify_page', certificate_id=certificate_id) }}">verify</a></p>
+    {% else %}
+    <form class="inline" method="post" action="{{ url_for('certificates.issue', course_id=course['id']) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Get completion certificate</button>
+    </form>
+    {% endif %}
+    {% endif %}
+  {% elif course['price_piasters'] > 0 %}
+    <p>This is a paid course. Checkout below — card data is never entered on or stored by EduSecure.</p>
+    <form class="inline" method="post" action="{{ url_for('courses.checkout', course_id=course['id']) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Checkout — {{ course['price_piasters']|egp }} EGP</button>
+    </form>
+  {% else %}
+    <form class="inline" method="post" action="{{ url_for('courses.enroll', course_id=course['id']) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Enroll for free</button>
+    </form>
+  {% endif %}
+{% endif %}
+{% endblock %}

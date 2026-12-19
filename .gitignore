@@ -1,0 +1,29 @@
+# --- secrets & key material (NEVER commit) ---
+.env
+keys/
+ca_offline/
+vault/
+instance/
+gateway_sim/.env
+*.pem
+*.key
+*.p12
+*.db
+*.sqlite
+*.sqlite3
+
+# --- python ---
+__pycache__/
+*.py[cod]
+.venv/
+.venv*/
+venv/
+.conda311/
+.pytest-tmp/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- OS noise ---
+.DS_Store
+Thumbs.db

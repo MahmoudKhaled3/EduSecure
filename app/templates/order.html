@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Checkout — EduSecure{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+<table>
+  <tr><th>Course</th><td>{{ course_title }} (paid)</td></tr>
+  <tr><th>Amount</th><td>{{ order['amount_piasters']|egp }} EGP</td></tr>
+  <tr><th>Order</th><td><code>{{ order['gateway_order_ref'] }}</code></td></tr>
+  <tr><th>Status</th><td>{{ order['status'] }}</td></tr>
+</table>
+
+<p class="note">Card details are never entered on or stored by EduSecure: in production a hosted payment page (e.g. Stripe, Paymob) collects them and confirms the result through a signed webhook.</p>
+<p class="note">Demo gateway — no real money moves. The buttons below send a signed (HMAC-SHA256) payment event through the gateway, exactly as a real provider would.</p>
+{% if gw_error %}<p class="error">Payment gateway unreachable — order state unchanged.</p>{% endif %}
+
+{% if order['status'] == 'pending' %}
+<form class="inline" method="post" action="{{ url_for('courses.simulate_payment', order_id=order['id']) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="outcome" value="success">
+  <button type="submit">Simulate successful payment</button>
+</form>
+<form class="inline" method="post" action="{{ url_for('courses.simulate_payment', order_id=order['id']) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="outcome" value="failure">
+  <button type="submit">Simulate failed payment</button>
+</form>
+{% else %}
+<p>Paid — <a href="{{ url_for('courses.receipt', order_id=order['id']) }}">view ECDSA-signed receipt</a></p>
+{% endif %}
+{% endblock %}
